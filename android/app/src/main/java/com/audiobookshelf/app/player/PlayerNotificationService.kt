@@ -373,12 +373,16 @@ class PlayerNotificationService : MediaBrowserServiceCompat() {
   private fun initializeMPlayer() {
     val customLoadControl: LoadControl =
             DefaultLoadControl.Builder()
+                    // Grosser Puffer, damit kurze Netzaussetzer unterwegs (Tailscale/WLAN)
+                    // ueberbrueckt werden statt mit "Source error" abzubrechen.
+                    // 10 min Audio sind je nach Bitrate nur ca. 5-25 MB.
                     .setBufferDurationsMs(
-                            1000 * 20, // 20s min buffer
-                            1000 * 45, // 45s max buffer
+                            1000 * 60 * 8, // 8 min min buffer: unterhalb davon wird nachgeladen
+                            1000 * 60 * 10, // 10 min max buffer
                             1000 * 5, // 5s playback start
                             1000 * 20 // 20s playback rebuffer
                     )
+                    .setPrioritizeTimeOverSizeThresholds(true)
                     .build()
 
     mPlayer =
